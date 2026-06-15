@@ -19,7 +19,8 @@ const UI = {
     this.el.popVal = q('#res-pop .res-val');
     this.el.popRate = q('#res-pop .res-rate');
 
-    this.el.dock = q('#dock');
+    this.el.dockLeft  = q('#dock-left');
+    this.el.dockRight = q('#dock-right');
     this.el.hint = q('#build-hint');
     this.el.toasts = q('#toasts');
     this.el.techPanel = q('#tech-panel');
@@ -32,52 +33,49 @@ const UI = {
     Auth.init();
   },
 
-  /* ---------------- build dock ---------------- */
+  /* ---------------- build dock (split across left + right sidebars) ---------------- */
   buildDock() {
-    this.el.dock.innerHTML = '';
-    for (const key of Object.keys(BUILDINGS)) {
-      const b = BUILDINGS[key];
+    this.el.dockLeft.innerHTML  = '';
+    this.el.dockRight.innerHTML = '';
+
+    const keys = Object.keys(BUILDINGS);
+    // 5 buildings on left, rest + terrain tools on right (≈ half each side)
+    const split = Math.min(5, Math.ceil(keys.length / 2) + 1);
+
+    keys.forEach((key, i) => {
+      const b   = BUILDINGS[key];
       const btn = document.createElement('button');
-      btn.className = 'build-btn';
-      btn.dataset.key = key;
-      btn.innerHTML = `
+      btn.className    = 'build-btn';
+      btn.dataset.key  = key;
+      btn.innerHTML    = `
         <span class="b-icon">${b.icon}</span>
         <span class="b-name">${b.name}</span>
         <span class="b-cost"></span>`;
       btn.addEventListener('click', () => this.selectBuild(key));
-      this.el.dock.appendChild(btn);
-    }
+      (i < split ? this.el.dockLeft : this.el.dockRight).appendChild(btn);
+    });
 
-    // Terrain tools at the end of the dock
-    const terra = document.createElement('button');
-    terra.className = 'build-btn tool-terra';
-    terra.dataset.act = 'terra';
-    terra.innerHTML = `
-      <span class="b-icon">🌱</span>
-      <span class="b-name">Terraform</span>
-      <span class="b-cost">${CONFIG.TERRAFORM_COST}⚡ / tile</span>`;
+    // Terrain tools go in the right sidebar after the buildings
+    const makeTool = (cls, act, icon, name, cost) => {
+      const btn = document.createElement('button');
+      btn.className   = `build-btn ${cls}`;
+      btn.dataset.act = act;
+      btn.innerHTML   = `<span class="b-icon">${icon}</span><span class="b-name">${name}</span><span class="b-cost">${cost}</span>`;
+      return btn;
+    };
+
+    const terra = makeTool('tool-terra', 'terra', '🌱', 'Terraform', `${CONFIG.TERRAFORM_COST}⚡/tile`);
     terra.addEventListener('click', () => this.selectTool('terra'));
-    this.el.dock.appendChild(terra);
 
-    const cleanse = document.createElement('button');
-    cleanse.className = 'build-btn tool-cleanse';
-    cleanse.dataset.act = 'cleanse';
-    cleanse.innerHTML = `
-      <span class="b-icon">🧪</span>
-      <span class="b-name">Purge</span>
-      <span class="b-cost">${CONFIG.CLEANSE_COST}⚡ / tile</span>`;
+    const cleanse = makeTool('tool-cleanse', 'cleanse', '🧪', 'Purge', `${CONFIG.CLEANSE_COST}⚡/tile`);
     cleanse.addEventListener('click', () => this.selectTool('cleanse'));
-    this.el.dock.appendChild(cleanse);
 
-    const dem = document.createElement('button');
-    dem.className = 'build-btn tool-demolish';
-    dem.dataset.act = 'demolish';
-    dem.innerHTML = `
-      <span class="b-icon">🚧</span>
-      <span class="b-name">Demolish</span>
-      <span class="b-cost">refund 50%</span>`;
+    const dem = makeTool('tool-demolish', 'demolish', '🚧', 'Demolish', 'refund 50%');
     dem.addEventListener('click', () => this.selectDemolish());
-    this.el.dock.appendChild(dem);
+
+    this.el.dockRight.appendChild(terra);
+    this.el.dockRight.appendChild(cleanse);
+    this.el.dockRight.appendChild(dem);
   },
 
   selectTool(tool) {
@@ -131,7 +129,7 @@ const UI = {
   },
 
   refreshDock() {
-    for (const btn of this.el.dock.children) {
+    for (const btn of [...this.el.dockLeft.children, ...this.el.dockRight.children]) {
       const act = btn.dataset.act;
       if (act) {  // a tool button (terraform / purge / demolish)
         const on = act === 'demolish' ? Render.demolish : Render.tool === act;

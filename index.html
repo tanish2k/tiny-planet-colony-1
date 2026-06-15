@@ -54,14 +54,15 @@
       </div>
     </header>
 
-    <!-- The isometric world -->
-    <canvas id="world"></canvas>
+    <!-- World canvas + sidebar toolbars -->
+    <div id="center-area">
+      <aside id="dock-left" class="sidebar"></aside>
+      <canvas id="world"></canvas>
+      <aside id="dock-right" class="sidebar"></aside>
+    </div>
 
     <!-- Floating toast notifications for events -->
     <div id="toasts"></div>
-
-    <!-- Bottom build dock -->
-    <footer id="dock"></footer>
 
     <!-- Tooltip shown while a build is selected -->
     <div id="build-hint" class="hidden"></div>

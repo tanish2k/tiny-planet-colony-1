@@ -75,10 +75,10 @@ const Sprites = {
     const sw = CELL_W - TRIM * 2;
     const sh = CELL_H - TRIM * 2;
 
-    // Dest: 96×96 CSS-px at z=1 — building base sits just above tile centre
-    const dw = 96 * z, dh = 96 * z;
+    // Dest: 76×76 CSS-px at z=1 ≈ 1.19× tile width; base grounded near tile centre
+    const dw = 76 * z, dh = 76 * z;
     const dx = cx - dw / 2;
-    const dy = baseY - dh * 0.84;   // ~84% above tile centre, 16% below
+    const dy = baseY - dh * 0.82;
 
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(this.sheet, sx, sy, sw, sh, dx, dy, dw, dh);

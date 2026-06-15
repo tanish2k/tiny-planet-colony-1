@@ -186,10 +186,38 @@ html, body {
   50%      { box-shadow: 0 0 0 4px rgba(255,107,107,0.45); }
 }
 
+/* ----------------------------- CENTER AREA + SIDEBARS ----------------------------- */
+#center-area {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.sidebar {
+  position: relative;
+  z-index: 5;
+  width: 86px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, rgba(20,12,55,0.94), rgba(14,8,36,0.80));
+  backdrop-filter: blur(8px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--stroke) transparent;
+}
+#dock-left  { border-right: 1px solid var(--stroke); }
+#dock-right { border-left:  1px solid var(--stroke); }
+
 /* ----------------------------- WORLD ----------------------------- */
 #world {
   flex: 1;
-  width: 100%;
   display: block;
   touch-action: none;          /* we handle pan/zoom ourselves */
   image-rendering: pixelated;  /* crisp pixel-art flavor */
@@ -197,19 +225,7 @@ html, body {
 }
 #world:active { cursor: grabbing; }
 
-/* ----------------------------- BUILD DOCK ----------------------------- */
-#dock {
-  position: relative;
-  z-index: 5;
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  background: linear-gradient(0deg, rgba(20,12,55,0.92), rgba(20,12,55,0.4));
-  border-top: 1px solid var(--stroke);
-  backdrop-filter: blur(8px);
-}
+/* ----------------------------- BUILD DOCK (sidebar variant) ----------------------------- */
 
 .build-btn {
   position: relative;
@@ -217,8 +233,8 @@ html, body {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 92px;
-  padding: 8px 6px;
+  width: 78px;
+  padding: 8px 4px;
   border-radius: var(--radius);
   border: 1px solid var(--stroke);
   background: var(--panel);
@@ -256,7 +272,7 @@ html, body {
 #build-hint {
   position: absolute;
   left: 50%;
-  bottom: 96px;
+  bottom: 20px;
   transform: translateX(-50%);
   z-index: 6;
   padding: 8px 16px;

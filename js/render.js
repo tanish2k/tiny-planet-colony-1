@@ -85,7 +85,9 @@ const Render = {
 
     const g = CONFIG.GRID, grid = State.data.grid;
 
-    this.drawSlab();                              // the rock chunk beneath
+    // Clip everything on the planet surface to an elliptical disc — hides the rocky slab
+    ctx.save();
+    this.applyPlanetClip();
 
     for (let r = 0; r < g; r++)
       for (let c = 0; c < g; c++) this.drawTile(c, r, sun);
@@ -124,6 +126,10 @@ const Render = {
 
     this.flashes = this.flashes.filter(f => f.t > 0);
     for (const f of this.flashes) { this.drawFlash(f); f.t -= dt * 1.6; }
+
+    ctx.restore(); // end planet clip
+
+    this.drawPlanetGlow(W, H);
 
     if (State.data.storm) {
       ctx.fillStyle = `rgba(150,110,70,${0.18 + 0.05 * Math.sin(this.anim * 4)})`;
@@ -190,7 +196,44 @@ const Render = {
     ctx.restore();
   },
 
-  /* ---------------- the rock slab (planet chunk) ---------------- */
+  /* clip path that confines all terrain drawing to a circular/elliptical disc */
+  applyPlanetClip() {
+    const g = CONFIG.GRID;
+    const z = Camera.zoom;
+    // isometric diamond corners — no dome lift at corners (maximal distance from centre)
+    const top   = this.screenAt(0, 0);
+    const bot   = this.screenAt(g, g);
+    const left  = this.screenAt(0, g);
+    const right = this.screenAt(g, 0);
+    const cx = top.x;                          // top.x === bot.x === Camera.x
+    const rx = right.x - cx + 6 * z;          // horizontal radius + 6px cushion
+    const cy = (top.y + bot.y) / 2;
+    const ry = (bot.y - top.y) / 2 + 6 * z;  // vertical radius + small bottom cushion
+    this.ctx.beginPath();
+    this.ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+    this.ctx.clip();
+  },
+
+  /* atmospheric rim glow painted outside the planet clip */
+  drawPlanetGlow(W, H) {
+    const ctx = this.ctx;
+    const g   = CONFIG.GRID;
+    const z   = Camera.zoom;
+    const top   = this.screenAt(0, 0);
+    const bot   = this.screenAt(g, g);
+    const right = this.screenAt(g, 0);
+    const cx = top.x;
+    const cy = (top.y + bot.y) / 2;
+    const rx = right.x - cx + 6 * z;
+    const glo = ctx.createRadialGradient(cx, cy, rx * 0.80, cx, cy, rx * 1.16);
+    glo.addColorStop(0,   'rgba(50,140,255,0)');
+    glo.addColorStop(0.5, 'rgba(50,140,255,0.20)');
+    glo.addColorStop(1,   'rgba(50,140,255,0)');
+    ctx.fillStyle = glo;
+    ctx.fillRect(0, 0, W, H);
+  },
+
+  /* ---------------- the rock slab (planet chunk) — kept for reference but no longer called ---------------- */
   drawSlab() {
     const ctx = this.ctx;
     const g = CONFIG.GRID;
