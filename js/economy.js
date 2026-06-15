@@ -36,7 +36,8 @@ const Economy = {
     const stormFactor = d.storm ? d.storm.factor : 1;
     const dayFactor = this.sun().factor;
 
-    const energyProd = c.solar * BUILDINGS.solar.base.energy * m.energy * stormFactor * dayFactor;
+    const surgeMult  = State.data.surgeActive > 0 ? CONFIG.SURGE_BONUS : 1;
+    const energyProd = c.solar * BUILDINGS.solar.base.energy * m.energy * stormFactor * dayFactor * surgeMult;
     const energyUse =
       c.oxygen  * BUILDINGS.oxygen.base.energyUse +
       c.lab     * BUILDINGS.lab.base.energyUse +
@@ -110,9 +111,23 @@ const Economy = {
     return CONFIG.MORALE_PROD_MIN + (CONFIG.MORALE_PROD_MAX - CONFIG.MORALE_PROD_MIN) * t;
   },
 
+  /* Fraction of the grid that has been paved with floor tiles. */
+  tiledPct() {
+    const d = State.data, g = CONFIG.GRID;
+    let n = 0;
+    for (let r = 0; r < g; r++)
+      for (let c = 0; c < g; c++)
+        if (d.tiled[r][c]) n++;
+    return n / (g * g);
+  },
+
   step(dt) {
     const d = State.data;
     if (d.status !== 'playing') return;
+
+    // Surge timer countdown
+    if (d.surgeActive   > 0) d.surgeActive   = Math.max(0, d.surgeActive   - dt);
+    if (d.surgeCooldown > 0) d.surgeCooldown = Math.max(0, d.surgeCooldown - dt);
 
     d.daytime = (d.daytime + dt / CONFIG.DAY_LENGTH) % 1;
 

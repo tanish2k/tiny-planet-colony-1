@@ -25,6 +25,10 @@ const State = {
       food:    40,
       population: CONFIG.START.population,
 
+      tiled: Array.from({ length: g }, () => Array(g).fill(0)), // 1 = paved tile
+      surgeActive:   0,   // seconds remaining while surge is running
+      surgeCooldown: 0,   // seconds remaining on cooldown
+
       techs: {},          // techKey -> true when researched
       time: 0,            // simulated seconds survived
       daytime: 0.25,      // 0..1 clock; 0=midnight, 0.5=noon (start at dawn)
@@ -129,6 +133,9 @@ const State = {
       if (!d.terra)  d.terra  = Array.from({ length: g }, () => Array(g).fill(0));
       if (!d.infest) d.infest = Array.from({ length: g }, () => Array(g).fill(0));
       if (!d.nests)  d.nests  = [{ col: 1, row: 1 }, { col: g - 2, row: g - 2 }];
+      if (!d.tiled)  d.tiled  = Array.from({ length: g }, () => Array(g).fill(0));
+      if (d.surgeActive   === undefined) d.surgeActive   = 0;
+      if (d.surgeCooldown === undefined) d.surgeCooldown = 0;
       this.data = d;
       return true;
     } catch (e) {

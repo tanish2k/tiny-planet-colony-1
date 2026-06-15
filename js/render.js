@@ -306,7 +306,27 @@ const Render = {
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    if (!State.data.grid[row][col]) this.drawTileDetail(col, row, p, terra, infest, h);
+    if (State.data.tiled[row][col]) this.drawPavedOverlay(p, lightTint);
+    else if (!State.data.grid[row][col]) this.drawTileDetail(col, row, p, terra, infest, h);
+  },
+
+  drawPavedOverlay(p, lightTint) {
+    const ctx = this.ctx, z = Camera.zoom;
+    // metallic plate surface
+    ctx.globalAlpha = 0.60;
+    ctx.fillStyle = rgb([88 * lightTint, 98 * lightTint, 122 * lightTint]);
+    this.diamond(p);
+    ctx.fill();
+    // plate edge highlight
+    ctx.strokeStyle = `rgba(170,185,220,${0.45 * lightTint})`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    // centre rivet
+    ctx.fillStyle = `rgba(130,145,180,${0.6 * lightTint})`;
+    ctx.beginPath();
+    ctx.arc(p.cx, p.cy, 2 * z, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
   },
 
   drawTileDetail(col, row, p, terra, infest, h) {
@@ -358,6 +378,8 @@ const Render = {
       ctx.fillStyle = 'rgba(95,240,138,0.32)'; ctx.fill(); ctx.strokeStyle = '#5ff08a';
     } else if (this.tool === 'cleanse') {
       ctx.fillStyle = 'rgba(120,200,255,0.32)'; ctx.fill(); ctx.strokeStyle = '#78c8ff';
+    } else if (this.tool === 'tile') {
+      ctx.fillStyle = 'rgba(140,155,210,0.32)'; ctx.fill(); ctx.strokeStyle = '#8c9bd2';
     } else if (this.selected) {
       const ok = !occupied && Economy.canAfford(this.selected);
       ctx.fillStyle = ok ? 'rgba(95,240,138,0.4)' : 'rgba(255,107,107,0.4)';

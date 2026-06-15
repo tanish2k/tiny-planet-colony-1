@@ -162,6 +162,39 @@ html, body {
 #btn-ff { font-weight: 800; font-size: 14px; }
 #btn-ff.fast { color: var(--energy); border-color: var(--energy); }
 
+/* Energy Surge button */
+.surge-btn {
+  font-size: 12px;
+  font-weight: 800;
+  width: auto;
+  padding: 0 10px;
+}
+.surge-btn.surge-ready {
+  color: var(--energy);
+  border-color: var(--energy);
+  background: rgba(255,210,63,0.12);
+  animation: surge-pulse 1.4s ease-in-out infinite;
+}
+.surge-btn.surge-active {
+  color: #fff;
+  border-color: #fff;
+  background: rgba(255,210,63,0.30);
+}
+.surge-btn.surge-cooling {
+  color: var(--muted);
+  border-color: var(--stroke);
+}
+@keyframes surge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,210,63,0); }
+  50%       { box-shadow: 0 0 0 5px rgba(255,210,63,0.38); }
+}
+
+/* Tile tool selection highlight */
+.build-btn.tool-tile.selected {
+  border-color: #8c9bd2;
+  box-shadow: 0 0 0 2px #8c9bd2, 0 0 18px rgba(140,155,210,0.5);
+}
+
 /* little progress badge on the research button */
 .badge {
   position: absolute;

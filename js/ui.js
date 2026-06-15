@@ -64,6 +64,9 @@ const UI = {
       return btn;
     };
 
+    const tile = makeTool('tool-tile', 'tile', '🧱', 'Tile', `${CONFIG.TILE_COST}⚡/tile`);
+    tile.addEventListener('click', () => this.selectTool('tile'));
+
     const terra = makeTool('tool-terra', 'terra', '🌱', 'Terraform', `${CONFIG.TERRAFORM_COST}⚡/tile`);
     terra.addEventListener('click', () => this.selectTool('terra'));
 
@@ -73,6 +76,7 @@ const UI = {
     const dem = makeTool('tool-demolish', 'demolish', '🚧', 'Demolish', 'refund 50%');
     dem.addEventListener('click', () => this.selectDemolish());
 
+    this.el.dockRight.appendChild(tile);
     this.el.dockRight.appendChild(terra);
     this.el.dockRight.appendChild(cleanse);
     this.el.dockRight.appendChild(dem);
@@ -88,6 +92,8 @@ const UI = {
       this.el.hint.classList.remove('hidden');
       this.el.hint.textContent = tool === 'terra'
         ? 'Tap bare rock to seed life — it spreads on its own'
+        : tool === 'tile'
+        ? `Tap any empty tile to pave it (${CONFIG.TILE_COST}⚡ each) — cover 80%+ to unlock Energy Surge`
         : 'Tap corrupted ground to purge the blight';
     } else this.el.hint.classList.add('hidden');
   },
@@ -158,8 +164,9 @@ const UI = {
     const grid = State.data.grid;
     const key = Render.selected;
 
-    if (Render.tool === 'terra') { World.seedTerraform(col, row); this.refreshDock(); return; }
-    if (Render.tool === 'cleanse') { World.cleanse(col, row); this.refreshDock(); return; }
+    if (Render.tool === 'terra')   { World.seedTerraform(col, row); this.refreshDock(); return; }
+    if (Render.tool === 'cleanse') { World.cleanse(col, row);       this.refreshDock(); return; }
+    if (Render.tool === 'tile')    { World.placeTile(col, row);     this.refreshDock(); return; }
 
     if (Render.demolish) {
       const k = grid[row][col];
@@ -301,8 +308,36 @@ const UI = {
     // day/night clock
     this.updateClock(d);
 
+    // Energy Surge button
+    this.updateSurge(d);
+
     // keep an open info panel live
     this.refreshInfo();
+  },
+
+  updateSurge(d) {
+    const btn = q('#btn-surge');
+    if (!btn) return;
+    const pct = Economy.tiledPct();
+    const unlocked = pct >= CONFIG.TILE_THRESHOLD;
+    if (d.surgeActive > 0) {
+      btn.classList.remove('hidden');
+      btn.disabled = true;
+      btn.textContent = `⚡ ${Math.ceil(d.surgeActive)}s`;
+      btn.className = 'ctrl surge-btn surge-active';
+    } else if (d.surgeCooldown > 0) {
+      btn.classList.remove('hidden');
+      btn.disabled = true;
+      btn.textContent = `🔄 ${Math.ceil(d.surgeCooldown)}s`;
+      btn.className = 'ctrl surge-btn surge-cooling';
+    } else if (unlocked) {
+      btn.classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = '⚡ Surge';
+      btn.className = 'ctrl surge-btn surge-ready';
+    } else {
+      btn.classList.add('hidden');
+    }
   },
 
   updateClock(d) {
@@ -433,6 +468,7 @@ const UI = {
   /* ---------------- controls ---------------- */
   bindControls() {
     this.el.btnSpeed.addEventListener('click', () => Game.togglePause());
+    q('#btn-surge')?.addEventListener('click', () => World.activateSurge());
     q('#btn-ff').addEventListener('click', () => Game.cycleSpeed());
     q('#btn-tech').addEventListener('click', () => this.toggleTech());
     q('#tech-close').addEventListener('click', () => this.toggleTech());

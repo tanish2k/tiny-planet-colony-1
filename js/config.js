@@ -28,6 +28,13 @@ const CONFIG = {
 
   REFUND: 0.5,         // fraction of energy cost returned when demolishing
 
+  // --- paving / energy surge ---
+  TILE_COST:       10,    // energy per paved tile
+  TILE_THRESHOLD:  0.80,  // fraction of grid that must be paved to unlock the surge
+  SURGE_BONUS:     1.5,   // energy production multiplier while surge is active
+  SURGE_DURATION:  60,    // seconds the surge lasts
+  SURGE_COOLDOWN:  120,   // cooldown before surge can be used again
+
   // Storage capacities scale with what you build
   CAP_BASE: 60,
   CAP_PER_SOLAR: 30,   // each solar adds energy storage

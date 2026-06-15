@@ -52,6 +52,38 @@ const World = {
     return true;
   },
 
+  /* Pave a tile with metallic floor plates (player action). */
+  placeTile(col, row) {
+    const d = State.data;
+    if (!Iso.inBounds(col, row)) return false;
+    if (d.tiled[row][col]) return false;                  // already paved
+    if (d.grid[row][col]) {
+      UI.toast('bad', '🧱', 'Occupied', 'Demolish the building first to pave this tile.');
+      return false;
+    }
+    if (d.energy < CONFIG.TILE_COST) {
+      UI.toast('bad', '💸', 'Not enough energy', `Paving costs ${CONFIG.TILE_COST}⚡ per tile.`);
+      return false;
+    }
+    d.energy -= CONFIG.TILE_COST;
+    d.tiled[row][col] = 1;
+    Render.flash(row, col, 'rgba(140,155,210,0.55)');
+    return true;
+  },
+
+  /* Activate the Energy Surge if the colony has earned it. */
+  activateSurge() {
+    const d = State.data;
+    if (d.surgeActive   > 0) return false;
+    if (d.surgeCooldown > 0) return false;
+    if (Economy.tiledPct() < CONFIG.TILE_THRESHOLD) return false;
+    d.surgeActive   = CONFIG.SURGE_DURATION;
+    d.surgeCooldown = CONFIG.SURGE_COOLDOWN;
+    UI.toast('good', '⚡', 'Energy Surge!',
+      `+${Math.round((CONFIG.SURGE_BONUS - 1) * 100)}% energy production for ${CONFIG.SURGE_DURATION}s`);
+    return true;
+  },
+
   /* Per-tick simulation of both forces. */
   update(dt) {
     const d = State.data;
